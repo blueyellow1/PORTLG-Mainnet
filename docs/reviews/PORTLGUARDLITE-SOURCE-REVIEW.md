@@ -13,26 +13,52 @@
 
 The complete original Solidity source was not present in the inspected files. Therefore this review cannot certify Solidity-to-ink! parity.
 
-## 2. Differences between the two ink! drafts
+## 2. Original Solidity specification located
 
-| Area | Root `lib.rs` on main | New contract draft | Review |
-|---|---|---|---|
-| Paused getter | `is_paused()` | `paused()` | Must compare with original ABI/spec; do not silently choose one. |
-| Protected action | Increments `action_count` | Emits `SecurityAlert` only | This is a behavior change; original Solidity source must decide. |
-| SecurityAlert | TODO / absent | Event with one String field | Exact Solidity event signature and indexed fields must be confirmed. |
-| Paused / Unpaused events | Present | Present | Confirm whether these events exist in the Solidity contract; otherwise document intentional extension. |
-| Unit tests | 5 | 8 | Event tests currently check event count, not decoded event signature/data. |
+The original Solidity contract was located in the user's earlier PORTLG hackathon repository:
+
+- Source: https://github.com/blueyellow1/portaldot-hackathon-2026-portlg-wilkris/blob/main/contracts/PORTLGuardLite.sol
+- Solidity pragma: `^0.8.20`
+- Contract: `PORTLGuardLite`
+
+The source defines:
+- `owner` as a public address set to the deployer in the constructor.
+- `paused` as a public boolean, initially false.
+- `pause()`: owner-only; rejects if already paused; sets paused true; emits `Paused(msg.sender)`.
+- `unpause()`: owner-only; rejects if not paused; sets paused false; emits `Unpaused(msg.sender)`.
+- `protectedAction()`: rejects while paused; emits `SecurityAlert(msg.sender, "Protected action executed")`.
+- `SecurityAlert` has an indexed `user` address and a string `action`.
+- `Paused` and `Unpaused` each have an indexed `by` address.
+- Solidity revert messages: `Not authorized`, `Already paused`, `Not paused`, and `Contract is paused`.
+
+This is now the behavioral reference for the ink! port. It is an earlier PORTLG project repository rather than a file already stored in PORTLG-Mainnet; the source link is retained here so the comparison remains traceable.
+
+## 3. Solidity-to-ink! comparison
+
+| Solidity behavior | ink! draft | Status |
+|---|---|---|
+| `owner` public getter | `owner()` | MATCH in behavior |
+| `paused` public getter | `paused()` | MATCH in behavior |
+| Constructor sets owner to deployer; paused defaults false | `new()` sets caller and false | MATCH in behavior |
+| Owner-only pause; reject if already paused | `pause()` checks owner/state and returns `Err` | LOGIC MATCH; transaction revert must be confirmed by E2E |
+| Owner-only unpause; reject if not paused | `unpause()` checks owner/state and returns `Err` | LOGIC MATCH; transaction revert must be confirmed by E2E |
+| protectedAction rejects while paused | `protected_action()` checks paused | LOGIC MATCH; transaction revert must be confirmed by E2E |
+| SecurityAlert(user indexed, action string) | SecurityAlert(user topic, action string) | Updated to MATCH field shape; verify generated metadata/topics |
+| Paused(by indexed) / Unpaused(by indexed) | Corresponding ink! events with AccountId topic | MATCH in field intent; verify generated metadata/topics |
+| Solidity revert reason strings | ink! Error enum variants | NOT BYTE/FOR-BYTE EQUIVALENT; user-facing error encoding differs |
+
+**Important:** Rust unit tests that call a message directly and receive `Err` do not alone prove the chain-level revert behavior. The KASM guide states that an ink! message returning `Err` causes the Contracts call to fail and roll back its transaction/events. We must confirm this with an E2E test against a compatible contracts node, including storage rollback and no emitted events for rejected calls.
 
 ## 3. Issues to resolve before changing the contract
 
-1. Obtain the original Solidity `PORTLGuardLite` source (including event declarations and all function bodies).
-2. Confirm whether the public getter is `paused()` or `is_paused()`.
-3. Confirm whether `protectedAction` only emits `SecurityAlert`, changes a counter, or performs another action.
-4. Confirm exact event signature, argument types, and indexed/topic fields.
+1. Preserve and use the located original Solidity source linked above as the behavioral reference.
+2. Keep the public getter as `paused()` to match the Solidity public state variable.
+3. Keep `protected_action()` limited to emitting the SecurityAlert event; the original Solidity source has no counter or fund movement.
+4. Confirm generated ink! metadata and topics match SecurityAlert(user indexed, action), Paused(by indexed), and Unpaused(by indexed).
 5. Confirm whether pause/unpause events are part of the intended external behavior.
 6. The KASM guide explains that an ink! message returning `Err` makes the `Contracts.call` execution fail and rolls back the transaction and emitted events. The implementation and tests must verify this transaction-level behavior for non-owner calls and calls while paused.
 7. Strengthen event tests to inspect event topics and encoded data, not just the number of events.
-8. Compile and run the unit tests with a pinned, compatible toolchain. No compilation or test result is claimed in this review.
+8. Compile and run unit and E2E tests with a pinned, compatible toolchain. No compilation or test result is claimed in this review.
 
 ## 4. PortalDot documentation supplied with this repository
 
