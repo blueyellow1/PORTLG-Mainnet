@@ -1,9 +1,11 @@
 #![cfg_attr(not(feature = "std"), no_std, no_main)]
 
 //! PORTLGuardLite — ink! 5.x draft for pallet-contracts.
-//! Mirrors the supplied Solidity behavior: deployer is owner; owner can
+//! Draft based on the behavior confirmed so far: deployer is owner; owner can
 //! pause/unpause; protected_action is blocked while paused; successful calls
-//! emit SecurityAlert. Not yet compiled against PortalDot's runtime/toolchain.
+//! emit SecurityAlert("Protected action executed"). Event field compatibility
+//! and Paused/Unpaused event signatures still require original Solidity review.
+//! Not yet compiled against PortalDot's runtime/toolchain.
 
 #[ink::contract]
 mod portlguard_lite {
@@ -22,9 +24,7 @@ mod portlguard_lite {
 
     #[ink(event)]
     pub struct SecurityAlert {
-        #[ink(topic)]
-        user: AccountId,
-        action: String,
+        message: String,
     }
 
     #[ink(event)]
@@ -103,8 +103,7 @@ mod portlguard_lite {
             }
 
             self.env().emit_event(SecurityAlert {
-                user: self.env().caller(),
-                action: String::from("Protected action executed"),
+                message: String::from("Protected action executed"),
             });
             Ok(())
         }
