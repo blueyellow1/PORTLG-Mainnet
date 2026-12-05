@@ -30,7 +30,7 @@ The complete original Solidity source was not present in the inspected files. Th
 3. Confirm whether `protectedAction` only emits `SecurityAlert`, changes a counter, or performs another action.
 4. Confirm exact event signature, argument types, and indexed/topic fields.
 5. Confirm whether pause/unpause events are part of the intended external behavior.
-6. Confirm the expected failure semantics for non-owner calls and calls while paused. An ink! method returning a Rust `Result` must be checked against the intended transaction failure/revert behavior, not assumed equivalent.
+6. The KASM guide explains that an ink! message returning `Err` makes the `Contracts.call` execution fail and rolls back the transaction and emitted events. The implementation and tests must verify this transaction-level behavior for non-owner calls and calls while paused.
 7. Strengthen event tests to inspect event topics and encoded data, not just the number of events.
 8. Compile and run the unit tests with a pinned, compatible toolchain. No compilation or test result is claimed in this review.
 
