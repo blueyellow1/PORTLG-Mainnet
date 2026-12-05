@@ -77,7 +77,7 @@ PORTLGuardLite ndiyo contract pekee ya PORTLG. Scope yake ya sasa:
 
 - Constructor: deployer anakuwa owner.
 - owner(): kusoma owner.
-- is_paused(): kusoma pause state.
+- paused(): kusoma pause state.
 - pause(): owner pekee anaruhusiwa kusimamisha protected operation.
 - unpause(): owner pekee anaruhusiwa kurudisha protected operation.
 - protected_action(): inaruhusiwa tu contract ikiwa haijasimamishwa.
@@ -186,7 +186,11 @@ Tests zilizopo kwenye draft ya lib.rs ni mwanzo tu. Baada ya source comparison, 
 
 ## 7. Host Functions na pallet-contracts checks
 
-Host functions ni interfaces za runtime ambazo contract hutumia kupitia ink! environment. Hatutaziandika kama smart contracts tofauti.
+Host functions ni interfaces za runtime ambazo contract hutumia kupitia ink! environment. Hatutaziandika kama smart contracts tofauti. Kwa mujibu wa *Building KASM Applications*, contract inaendesha Wasm ndani ya sandbox na haiwezi kufikia moja kwa moja OS, database au Storage API za runtime. Inatumia ink! Environment API kama wrapper ya host functions zinazotolewa na runtime.
+
+Kabla ya kutumia host function au chain extension maalum, hakiki kwamba runtime ya target imeiwezesha na kwamba API/version yake inalingana. Mwongozo unaorodhesha account/environment, storage, hashing, contract calls, code hash, code replacement na termination; pia unaonya kuwa runtime calls na XCM/chain extensions zinahitaji kuwezeshwa upande wa chain.
+
+**Error/revert semantics:** Mwongozo wa KASM unasema kuwa ink! message inayorudisha `Err` husababisha contract call/extrinsic kushindwa na state/event changes za transaction hiyo kurudishwa nyuma. Kwa hiyo tests zetu lazima zithibitishe failure ya transaction na rollback, si kuangalia tu kuwa return value ni `Err`.
 
 Kagua mahitaji ya contract kuhusu:
 - Caller/account identity.
@@ -267,7 +271,7 @@ Tumia contract address na metadata sahihi.
 
 ### Read-only queries
 - [ ] owner() inarudisha owner.
-- [ ] is_paused() inarudisha hali sahihi.
+- [ ] paused() inarudisha hali sahihi.
 
 ### State-changing messages
 - [ ] protected_action() inafaulu ikiwa active.
