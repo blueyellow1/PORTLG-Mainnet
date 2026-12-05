@@ -42,7 +42,7 @@ The published PortalDot developer documentation currently lists:
 - Native token symbol: `POT` and decimals: `14`.
 - A Python SDK example that uses `Contracts` storage, uploads Wasm, deploys an ink! contract, performs a dry-run/read, and executes a message.
 
-These are useful official-documentation indicators that PortalDot documents a Mainnet ink!/contracts workflow. However, the documentation page is dated/copyrighted 2025 and was last crawled several months ago. It does **not**, by itself, prove the live Mainnet runtime today supports the exact ink! 5.1.1 compiler output, every host function used by this draft, or upgrade/migration/termination operations. Verify live chain metadata and current runtime APIs before deployment.
+These are legacy developer-documentation indicators for an ink!/contracts workflow, but they must **not** be treated as proof that the current Mainnet (or the newer PortalDot 3.0 Mainnet) already supports that workflow. A recent PortalDot social post indexed in search describes native WASM/ink! smart contracts as a capability that the 3.0 Mainnet will introduce, with documentation to follow after the update. This creates a critical version distinction: the older documented endpoint and its contract examples may refer to an earlier network/runtime. Before any build target or deployment, obtain an official current 3.0 Mainnet launch/runtime notice, its exact RPC and chain identity, runtime/spec version, Contracts pallet availability, and supported ink!/Wasm version. The live chain metadata must match those official details. Until then, **Mainnet contract deployment compatibility is BLOCKED**.
 
 Never copy the documentation's development mnemonic examples (such as `//Alice`) into a Mainnet workflow.
 
@@ -62,8 +62,9 @@ The official ink! documentation describes `cargo contract build` as producing Wa
 
 ## References
 
-- PortalDot Chain Info: https://portaldot-dev.readthedocs.io/en/latest/chain-info.html
-- PortalDot SDK examples (ink! upload/deploy/read/execute): https://portaldot-dev.readthedocs.io/en/latest/python-sdk/Examples.html
+- PortalDot Chain Info (legacy docs; do not assume it describes 3.0 Mainnet): https://portaldot-dev.readthedocs.io/en/latest/chain-info.html
+- PortalDot SDK examples (legacy ink! upload/deploy/read/execute): https://portaldot-dev.readthedocs.io/en/latest/python-sdk/Examples.html
+- Recent PortalDot 3.0 Mainnet smart-contract announcement as indexed: https://twstalker.com/PortaldotL0 (secondary mirror of the social post; seek the original official post and launch notice before relying on it)
 - ink! v5 cargo-contract CLI documentation: https://use.ink/docs/v5/cargo-contract-cli/
 - ink! v5 contract testing: https://use.ink/docs/v4/basics/contract-testing/
 - ink! v5 contract verification: https://use.ink/docs/v5/basics/verification/contract-verification/
