@@ -87,16 +87,13 @@ Automatic Threat Detection ni off-chain. Contract hii haiwezi kusimamisha kihole
 
 ### 3.2 Source comparison — lazima kabla ya final build
 
-Ink! draft iliyopo ina TODOs:
-- SecurityAlert event haijaongezwa.
-- protected_action() inaongeza action_count kama placeholder.
-- Source haijalinganishwa line-by-line na Solidity original.
+Solidity source imepatikana kwenye repository ya awali ya PORTLG. Ink! draft imesasishwa ili SecurityAlert iwe na caller/user kama topic pamoja na action string. protected_action() haitumii counter. Bado tunahitaji kuthibitisha generated metadata/topics na E2E revert/rollback.
 
-- [ ] Pata Solidity source ya awali.
-- [ ] Linganisha functions, modifiers/access control, state changes, events na revert/error behavior.
-- [ ] Amua kama action_count ni sehemu ya specification au iondolewe.
-- [ ] Linganisha SecurityAlert fields na mahali event inapotolewa.
-- [ ] Rekodi tofauti zozote na uidhinishe kabla ya kuandika code.
+- [x] Pata Solidity source ya awali kutoka https://github.com/blueyellow1/portaldot-hackathon-2026-portlg-wilkris/blob/main/contracts/PORTLGuardLite.sol.
+- [x] Linganisha functions, access control, state changes na event declarations.
+- [x] Thibitisha protectedAction haina counter; inatoa SecurityAlert(user, action) pekee.
+- [x] Thibitisha Paused/Unpaused na indexed fields zake.
+- [ ] Thibitisha metadata/topics na transaction-level revert/rollback kwa E2E tests.
 
 **PASS condition:** Hakuna TODO ya behavior iliyobaki kwenye contract inayotarajiwa ku-deploy; tofauti zote zimeelezwa na kuidhinishwa.
 
