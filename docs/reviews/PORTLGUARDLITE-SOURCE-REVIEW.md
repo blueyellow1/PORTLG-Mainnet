@@ -1,61 +1,69 @@
-# PORTLGuardLite Source Review — Mainnet Draft
+# PORTLGuardLite Source Review
 
-**Review status:** IN PROGRESS  
-**Build status:** NOT RUN  
-**Mainnet deployment status:** BLOCKED
+**Status:** IN PROGRESS — source parity and Mainnet runtime verification are not complete.
+**Reviewed branch:** `work/portlg-mainnet-foundation`
 
-## Files reviewed
+## 1. Files inspected
 
-- `contracts/portlguard_lite/Cargo.toml`
-- `contracts/portlguard_lite/src/lib.rs`
-- `contracts/portlguard_lite/README.md`
+- Root `lib.rs` on `main` — original ink! draft.
+- `contracts/portlguard_lite/src/lib.rs` on `work/portlg-mainnet-foundation` — newer ink! draft.
+- `contracts/portlguard_lite/Cargo.toml`.
+- `contracts/portlguard_lite/README.md`.
+- `docs/deployment/PORTLG-MAINNET-DEPLOYMENT-RUNBOOK.md`.
 
-## Confirmed in the current draft
+The complete original Solidity source was not present in the inspected files. Therefore this review cannot certify Solidity-to-ink! parity.
 
-- ink! dependency is pinned to `5.1.1`.
-- Storage currently contains `owner` and `paused`.
-- Constructor assigns the caller as owner and starts unpaused.
-- `pause()` and `unpause()` check the caller against owner.
-- `protected_action()` refuses to run when paused.
-- A successful protected action emits a `SecurityAlert` message.
-- Eight unit tests are written, but none is marked as passed because no compiler/test output has been captured.
+## 2. Differences between the two ink! drafts
 
-## Items that must be resolved before acceptance
+| Area | Root `lib.rs` on main | New contract draft | Review |
+|---|---|---|---|
+| Paused getter | `is_paused()` | `paused()` | Must compare with original ABI/spec; do not silently choose one. |
+| Protected action | Increments `action_count` | Emits `SecurityAlert` only | This is a behavior change; original Solidity source must decide. |
+| SecurityAlert | TODO / absent | Event with one String field | Exact Solidity event signature and indexed fields must be confirmed. |
+| Paused / Unpaused events | Present | Present | Confirm whether these events exist in the Solidity contract; otherwise document intentional extension. |
+| Unit tests | 5 | 8 | Event tests currently check event count, not decoded event signature/data. |
 
-### 1. Compare with the original Solidity source
+## 3. Issues to resolve before changing the contract
 
-The original Solidity source file is not currently present in this branch. Therefore exact parity cannot yet be asserted for:
-- event names, fields, indexed topics, and event payloads;
-- revert conditions and error messages;
-- state variables and visibility;
-- function signatures and return behavior;
-- ownership behavior and any edge cases.
+1. Obtain the original Solidity `PORTLGuardLite` source (including event declarations and all function bodies).
+2. Confirm whether the public getter is `paused()` or `is_paused()`.
+3. Confirm whether `protectedAction` only emits `SecurityAlert`, changes a counter, or performs another action.
+4. Confirm exact event signature, argument types, and indexed/topic fields.
+5. Confirm whether pause/unpause events are part of the intended external behavior.
+6. Confirm the expected failure semantics for non-owner calls and calls while paused. An ink! method returning a Rust `Result` must be checked against the intended transaction failure/revert behavior, not assumed equivalent.
+7. Strengthen event tests to inspect event topics and encoded data, not just the number of events.
+8. Compile and run the unit tests with a pinned, compatible toolchain. No compilation or test result is claimed in this review.
 
-The draft emits `Paused` and `Unpaused` events as well as `SecurityAlert`. Confirm their exact definitions against the original Solidity contract before finalizing.
+## 4. PortalDot Mainnet documentation evidence
 
-### 2. Error semantics need an explicit decision
+The published PortalDot developer documentation currently lists:
+- Mainnet WebSocket endpoint: `wss://mainnet.portaldot.io`.
+- SS58 format: `42`.
+- Native token symbol: `POT` and decimals: `14`.
+- A Python SDK example that uses `Contracts` storage, uploads Wasm, deploys an ink! contract, performs a dry-run/read, and executes a message.
 
-The current ink! messages return `Result<(), Error>`. This encodes an application-level error result. It must not automatically be described as identical to Solidity's `require(...)` revert behavior. Decide whether the intended user-facing behavior is simply a returned error value or an actual contract execution revert, then test that behavior on a compatible contracts node.
+These are useful official-documentation indicators that PortalDot documents a Mainnet ink!/contracts workflow. However, the documentation page is dated/copyrighted 2025 and was last crawled several months ago. It does **not**, by itself, prove the live Mainnet runtime today supports the exact ink! 5.1.1 compiler output, every host function used by this draft, or upgrade/migration/termination operations. Verify live chain metadata and current runtime APIs before deployment.
 
-### 3. Ownership policy
+Never copy the documentation's development mnemonic examples (such as `//Alice`) into a Mainnet workflow.
 
-The current draft has no ownership-transfer message. Confirm whether the original contract intentionally has immutable ownership. Do not add owner transfer or admin roles without an explicit security design decision.
+## 5. Toolchain notes
 
-### 4. Event payload test
+The ink! v5 documentation itself warns that it is outdated and states ink! is no longer actively maintained/developed since January 2026. This is a maintenance and compatibility risk that must be considered when choosing the toolchain. Do not upgrade to ink! v6 automatically: first establish whether PortalDot's runtime supports the ABI and execution model required by that version.
 
-The current event test checks only the number of recorded events. Add assertions for the decoded event signature and message payload after confirming the correct ink! 5.1.1 testing API.
+The official ink! documentation describes `cargo contract build` as producing Wasm and metadata/bundle artifacts, and describes E2E tests as exercising a contract against a running node with its runtime and pallets. A local E2E node is not proof of PortalDot Mainnet compatibility; the target runtime must be tested or independently verified.
 
-### 5. Compiler and runtime compatibility
+## 6. Current gate
 
-The dependency version alone does not establish that PortalDot Mainnet supports this exact ink! contract. Pin compatible Rust, cargo-contract, and target toolchain versions only after checking current Mainnet runtime metadata and official network guidance.
+**BLOCKED:** Do not treat the new ink! source as final, do not claim it compiles, and do not upload or instantiate it on Mainnet until:
+- original Solidity source comparison is complete;
+- the exact behavior and event ABI are agreed;
+- toolchain and runtime compatibility are evidenced;
+- actual build and test outputs are reviewed.
 
-## Evidence references
+## References
 
-- ink! v5 documentation describes `cargo contract build` as producing Wasm and metadata bundled into a `.contract` artifact: https://use.ink/docs/v5/cargo-contract-cli/
-- ink! v5 documentation explains that `pallet-contracts` executes ink! contracts compiled to Wasm: https://use.ink/docs/v5/how-it-works/
-- ink! v5 contract verification guidance recommends verifiable builds and describes matching a deployed contract to its source and metadata: https://use.ink/docs/v5/basics/verification/contract-verification/
-- PortalDot developer documentation includes an ink! contract interfacing guide and a Mainnet endpoint example. This is useful evidence that PortalDot documents ink! interaction, but it does not by itself prove the current Mainnet runtime configuration, supported ink! version, or deployment permissions: https://portaldot-dev.readthedocs.io/en/latest/python-sdk/usage/ink-contract-interfacing.html
-
-## Next acceptance step
-
-Obtain the original Solidity `PORTLGuardLite` source and compare it line-by-line with this ink! draft. Then run `cargo check`, `cargo test`, and `cargo contract build --release` in a pinned, compatible environment and save the actual output.
+- PortalDot Chain Info: https://portaldot-dev.readthedocs.io/en/latest/chain-info.html
+- PortalDot SDK examples (ink! upload/deploy/read/execute): https://portaldot-dev.readthedocs.io/en/latest/python-sdk/Examples.html
+- ink! v5 cargo-contract CLI documentation: https://use.ink/docs/v5/cargo-contract-cli/
+- ink! v5 contract testing: https://use.ink/docs/v4/basics/contract-testing/
+- ink! v5 contract verification: https://use.ink/docs/v5/basics/verification/contract-verification/
