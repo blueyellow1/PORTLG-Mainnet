@@ -22,6 +22,9 @@ This plan separates Rust unit tests from Contracts-pallet integration tests. A t
 | UT-10 | pause then unpause | emits Paused(by) then Unpaused(by) |
 | UT-11 | successful protected_action | SecurityAlert.user equals caller; action equals exact string |
 | UT-12 | unauthorized and invalid state transitions | no unintended state changes |
+| UT-13 | invalid calls in unit environment | no success events emitted by rejected calls |
+| UT-14 | protected_action while paused | no SecurityAlert emitted |
+| UT-15 | non-owner attempts unpause while paused | paused state remains true |
 
 ## 2. Contracts-pallet integration tests
 
@@ -65,7 +68,7 @@ The KASM guide describes `Err` from an ink! message as a failed Contracts call w
 
 | Test ID | Status | Toolchain / node | Evidence (output, tx, block, metadata) | Date |
 |---|---|---|---|---|
-| UT-01–UT-12 | NOT RUN | — | — | — |
+| UT-01–UT-15 | NOT RUN — source tests drafted; execution pending | — | — | — |
 | IT-01–IT-10 | BLOCKED pending compatible local Contracts node | — | — | — |
 
 ## 6. Safety
