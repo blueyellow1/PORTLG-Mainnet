@@ -24,7 +24,9 @@ mod portlguard_lite {
 
     #[ink(event)]
     pub struct SecurityAlert {
-        message: String,
+        #[ink(topic)]
+        user: AccountId,
+        action: String,
     }
 
     #[ink(event)]
@@ -102,8 +104,10 @@ mod portlguard_lite {
                 return Err(Error::ContractPaused);
             }
 
+            let caller = self.env().caller();
             self.env().emit_event(SecurityAlert {
-                message: String::from("Protected action executed"),
+                user: caller,
+                action: String::from("Protected action executed"),
             });
             Ok(())
         }
