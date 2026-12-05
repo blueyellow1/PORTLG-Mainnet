@@ -34,17 +34,30 @@ The complete original Solidity source was not present in the inspected files. Th
 7. Strengthen event tests to inspect event topics and encoded data, not just the number of events.
 8. Compile and run the unit tests with a pinned, compatible toolchain. No compilation or test result is claimed in this review.
 
-## 4. PortalDot Mainnet documentation evidence
+## 4. PortalDot documentation supplied with this repository
 
-The published PortalDot developer documentation currently lists:
-- Mainnet WebSocket endpoint: `wss://mainnet.portaldot.io`.
-- SS58 format: `42`.
-- Native token symbol: `POT` and decimals: `14`.
-- A Python SDK example that uses `Contracts` storage, uploads Wasm, deploys an ink! contract, performs a dry-run/read, and executes a message.
+The repository contains the user-supplied **Building KASM Applications** guide in Markdown, DOCX, and PDF form. The Markdown guide has been inspected. It provides the technical basis for choosing the KASM / ink! / Wasm / `pallet-contracts` implementation route and for the lifecycle we will follow.
 
-These are legacy developer-documentation indicators for an ink!/contracts workflow, but they must **not** be treated as proof that the current Mainnet (or the newer PortalDot 3.0 Mainnet) already supports that workflow. A recent PortalDot social post indexed in search describes native WASM/ink! smart contracts as a capability that the 3.0 Mainnet will introduce, with documentation to follow after the update. This creates a critical version distinction: the older documented endpoint and its contract examples may refer to an earlier network/runtime. Before any build target or deployment, obtain an official current 3.0 Mainnet launch/runtime notice, its exact RPC and chain identity, runtime/spec version, Contracts pallet availability, and supported ink!/Wasm version. The live chain metadata must match those official details. Until then, **Mainnet contract deployment compatibility is BLOCKED**.
+The guide explicitly documents:
 
-Never copy the documentation's development mnemonic examples (such as `//Alice`) into a Mainnet workflow.
+| Required area | Documented approach |
+|---|---|
+| Contract language and runtime | Rust + ink! 5.x, compiled to Wasm for `pallet-contracts` |
+| Build | Rust toolchain, `wasm32-unknown-unknown`, `cargo-contract`, `cargo contract build --release` |
+| Upload | Upload the compiled Wasm contract code |
+| Instantiate | Create the contract instance using its constructor |
+| Execute | Read/query messages with dry-run and submit state-changing calls as transactions |
+| Node interaction | Contracts RPC / `pallet-contracts` extrinsics and PortalDot Node Console |
+| Host/runtime considerations | Contract execution uses the chain's Wasm contract environment and runtime-provided host functions |
+| Lifecycle and maintenance | The guide's later sections cover contract management, access control, events, errors, and upgrade / migration / termination concepts |
+
+The companion `CHATGPT-COLAB-GUIDE.md` confirms the intended project workflow: build and test the PORTLG ink! contract in Colab, use placeholders until official Mainnet connection details are confirmed, dry-run before sending transactions, and never use development accounts such as `//Alice` on Mainnet.
+
+**Decision:** We will follow these repository guides as the project's approved engineering procedure. The contract-development path is therefore ink! / Rust / Wasm / `pallet-contracts`; we will not switch to Solidity/EVM or introduce another contract without an explicit design decision.
+
+**Important distinction:** A development guide establishes the intended workflow and technical design. It does not, by itself, prove that a particular live Mainnet endpoint currently exposes the required Contracts pallet or supports the exact ink! and Wasm versions in our manifest. Before Mainnet upload or instantiation, we must match the guide to the current Mainnet runtime metadata and official network details. This is a deployment verification gate, not a reason to discard the supplied guide or restart the architecture decision.
+
+Never copy development mnemonic examples (such as `//Alice`) into a Mainnet workflow.
 
 ## 5. Toolchain notes
 
