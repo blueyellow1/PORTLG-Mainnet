@@ -3,9 +3,10 @@
 //! PORTLGuardLite — ink! 5.x draft for pallet-contracts.
 //! Draft based on the behavior confirmed so far: deployer is owner; owner can
 //! pause/unpause; protected_action is blocked while paused; successful calls
-//! emit SecurityAlert("Protected action executed"). Event field compatibility
-//! and Paused/Unpaused event signatures still require original Solidity review.
-//! Not yet compiled against PortalDot's runtime/toolchain.
+//! emit SecurityAlert("Protected action executed"). The original Solidity
+//! behavior has been located and compared; generated metadata/topics and
+//! transaction-level revert behavior still require validation. This draft has
+//! not yet been compiled against PortalDot's runtime/toolchain.
 
 #[ink::contract]
 mod portlguard_lite {
@@ -180,6 +181,51 @@ mod portlguard_lite {
             assert_eq!(contract.unpause(), Ok(()));
             let events = ink::env::test::recorded_events().collect::<Vec<_>>();
             assert_eq!(events.len(), 2);
+        }
+
+
+        #[ink::test]
+        fn failed_calls_do_not_emit_success_events_in_unit_environment() {
+            let mut contract = PortlGuardLite::new();
+
+            // Calling unpause while already active must not emit Unpaused.
+            assert_eq!(contract.unpause(), Err(Error::NotPaused));
+            let events_after_invalid_unpause =
+                ink::env::test::recorded_events().collect::<Vec<_>>();
+            assert_eq!(events_after_invalid_unpause.len(), 0);
+
+            // A non-owner cannot pause the contract or emit Paused.
+            set_caller(accounts().bob);
+            assert_eq!(contract.pause(), Err(Error::NotOwner));
+            assert!(!contract.paused());
+            let events_after_non_owner_pause =
+                ink::env::test::recorded_events().collect::<Vec<_>>();
+            assert_eq!(events_after_non_owner_pause.len(), 0);
+        }
+
+        #[ink::test]
+        fn paused_protected_action_does_not_emit_security_alert() {
+            let mut contract = PortlGuardLite::new();
+            assert_eq!(contract.pause(), Ok(()));
+            let events_before_action =
+                ink::env::test::recorded_events().collect::<Vec<_>>();
+            assert_eq!(events_before_action.len(), 1);
+
+            assert_eq!(contract.protected_action(), Err(Error::ContractPaused));
+            let events_after_action =
+                ink::env::test::recorded_events().collect::<Vec<_>>();
+            assert_eq!(events_after_action.len(), 1);
+        }
+
+        #[ink::test]
+        fn non_owner_cannot_change_paused_state() {
+            let mut contract = PortlGuardLite::new();
+            assert_eq!(contract.pause(), Ok(()));
+            assert!(contract.paused());
+
+            set_caller(accounts().bob);
+            assert_eq!(contract.unpause(), Err(Error::NotOwner));
+            assert!(contract.paused());
         }
 
         #[ink::test]
