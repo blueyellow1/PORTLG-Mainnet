@@ -4,7 +4,7 @@ PORTLG is a Web3 security application being prepared for PortalDot Mainnet. This
 
 ## Repository status
 
-<badge>Development — not deployed</badge>
+**Status: Development — not deployed**
 
 - **Contract:** `PORTLGuardLite` (ink! / Rust).
 - **Build:** a Colab build completed using Rust 1.86.0, ink! 5.1.1 and cargo-contract 5.0.3.
