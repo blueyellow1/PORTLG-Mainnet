@@ -1,36 +1,75 @@
 # PORTLG Mainnet
 
-PORTLG is a Web3 Security Platform being prepared for PortalDot Mainnet.
+PORTLG is a Web3 security application being prepared for PortalDot Mainnet. This repository contains the ink! contract work, engineering documentation, build/test workflow, and deployment readiness records.
+
+## Repository status
+
+<badge>Development — not deployed</badge>
+
+- **Contract:** `PORTLGuardLite` (ink! / Rust).
+- **Build:** a Colab build completed using Rust 1.86.0, ink! 5.1.1 and cargo-contract 5.0.3.
+- **Unit tests:** 5 passed, 0 failed in the recorded Colab run.
+- **Wasm artifact:** 15,394 bytes in that run; checksum still needs to be recorded.
+- **Mainnet deployment:** not performed.
+- **Audit and runtime compatibility:** not yet confirmed.
+
+The test result above refers to local/off-chain contract unit tests. It is not proof of PortalDot Mainnet compatibility, deployment, or an external security audit.
 
 ## Product scope
 
 - **Security Dashboard:** off-chain threat analysis and pre-transaction security checks.
-- **Market Dashboard:** PORTLG POT Market Cap and other supported assets, using real market data only.
-- **PORTLG Rewards:** off-chain points with controlled treasury-funded redemption. No swap is required.
+- **Market Dashboard:** PORTLG POT Market Cap and supported assets, using real market data only.
+- **PORTLG Rewards:** off-chain points and controlled treasury-funded redemption. Eligible activity is intended to be verified Portaldot Bridge activity only; no DEX or swap requirement. Bridge integration remains pending official interface and availability confirmation.
 
 Testnet tPOT must not be presented as a Mainnet token or assigned a fabricated market price or market cap.
 
 ## On-chain scope
 
-The intended Mainnet design contains one PORTLG contract: `PORTLGuardLite`, implemented in ink!/Rust/Wasm if PortalDot Mainnet runtime compatibility is confirmed.
+The intended on-chain scope is one contract: `PORTLGuardLite`. The current ink! source covers ownership, pause/unpause, paused-state query, and a protected action. Credit enforcement and Bridge reward accounting are not implemented in this contract.
 
-The contract draft currently covers owner, pause/unpause, paused status, and a protected action. It is not yet verified, compiled, audited, or deployed.
+## Repository map
+
+| Folder | Purpose |
+|---|---|
+| `contracts/` | Contract source, contract-specific instructions and tests |
+| `docs/architecture/` | Product and technical architecture |
+| `docs/development/` | Toolchain and build records |
+| `docs/deployment/` | Mainnet readiness and deployment runbook |
+| `docs/testing/` | Test plans and test evidence |
+| `docs/security/` | Security review material and release controls |
+| `docs/bridge/` | Portaldot Bridge integration plan |
+| `docs/reports/` | Engineering reports and status records |
+| `guides/` | Reference guides grouped by technology |
+| `notebooks/` | Reproducible Colab build/test notebook |
+| `scripts/` | Project helper scripts |
+| `evidence/` | Captured build, test and deployment evidence |
+| `.github/workflows/` | Automated repository checks |
+
+Some folders are being populated as the relevant work is completed. Their README files explain their intended contents and current status.
 
 ## Development sequence
 
 1. Verify PortalDot Mainnet runtime, `pallet-contracts`, ink! and host-function compatibility.
-2. Review contract behavior against the original Solidity source.
-3. Build and run tests with a confirmed compatible toolchain.
-4. Review the Wasm artifact and record its checksum.
-5. Dry-run and then follow the network's verified **Upload Code → Instantiate → Execute** process.
-6. Handle **Upgrade / Migrate / Terminate** only where runtime support, contract design, and an approved safety policy permit.
+2. Review the contract against the original Solidity behavior and resolve any differences.
+3. Pin a compatible toolchain and run checks/tests.
+4. Inspect the Wasm artifact and record its SHA-256 checksum.
+5. Complete dry-run, weight and storage-deposit checks.
+6. Upload code, instantiate and verify only after the network and security gates pass.
 
 ## Safety rules
 
 - Never commit seed phrases, private keys, mnemonics, passwords, or `.env` secrets.
 - Never use development accounts such as `//Alice` for Mainnet.
 - Do not invent RPC URLs, chain IDs, SS58 formats, explorer links, fees, or runtime capabilities.
-- Do not describe a build, test, audit, or deployment as successful without its actual evidence.
-- Keep the original technical guides and reference material; do not delete them during cleanup.
+- Do not describe a build, test, audit, or deployment as successful without evidence.
+- Keep original technical guides and source references; do not delete them during cleanup.
 
-See [the architecture](docs/architecture/PORTLG-MAINNET-ARCHITECTURE.md), [deployment runbook](docs/deployment/PORTLG-MAINNET-DEPLOYMENT-RUNBOOK.md), and [contract folder](contracts/portlguard_lite/README.md).
+## Key documents
+
+- [Architecture](docs/architecture/PORTLG-MAINNET-ARCHITECTURE.md)
+- [Deployment runbook](docs/deployment/PORTLG-MAINNET-DEPLOYMENT-RUNBOOK.md)
+- [Contract documentation](contracts/portlguard_lite/README.md)
+- [Build and test report](docs/development/BUILD-AND-TEST-REPORT.md)
+- [Test plan](docs/testing/PORTLGuardLite-TEST-PLAN.md)
+- [Bridge integration plan](docs/bridge/PORTALDOT-BRIDGE-INTEGRATION.md)
+- [Colab build/test notebook](notebooks/PORTLG-MAINNET-BUILD-AND-TEST.ipynb)
