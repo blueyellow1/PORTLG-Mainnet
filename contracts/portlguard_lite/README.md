@@ -1,20 +1,23 @@
-# PORTLGuardLite (ink!)
+# PORTLGuardLite — ink! contract
 
-This folder contains the draft ink! implementation of PORTLG's single intended on-chain contract.
+This folder contains the Rust/ink! implementation of the single intended PORTLG on-chain contract.
 
-## Current draft scope
+## Current source interface
 
-- Deployer becomes owner.
-- Owner-only `pause()` and `unpause()`.
-- `paused()` and `owner()` read-only messages.
-- `protected_action()` is rejected while paused.
-- A successful protected action emits a `SecurityAlert` event with the message `Protected action executed`.
+- Constructor: `new()`; deployer becomes owner and initial paused state is false.
+- Read-only messages: `owner()`, `paused()`.
+- Owner-only state changes: `pause()`, `unpause()`.
+- Protected message: `protected_action()`; rejected while paused.
+- Events: `Paused(by)`, `Unpaused(by)`, and `SecurityAlert(user, action)`.
+- Errors: `NotOwner`, `AlreadyPaused`, `NotPaused`, `ContractPaused`.
 
-**Important:** The event field layout and the additional `Paused` / `Unpaused` events have not yet been checked against the original Solidity source. Do not treat this draft as ABI-equivalent until that comparison is complete.
+A successful protected action emits the string `Protected action executed`. It does not move funds, maintain an action counter, or implement credit enforcement. Bridge points and reward redemption are not implemented in this contract.
 
-## Build and test
+## Build layout
 
-Run these from this folder only after the compatible Rust, ink!, and cargo-contract toolchain has been confirmed:
+The crate manifest is `Cargo.toml`; source is `src/lib.rs`.
+
+From this folder:
 
 ```bash
 cargo check
@@ -22,4 +25,18 @@ cargo test
 cargo contract build --release
 ```
 
-No build or test result has been claimed yet. Do not upload or instantiate on Mainnet until the compatibility and release gates in the deployment runbook are satisfied.
+The toolchain must be pinned to a version confirmed compatible with the target Contracts runtime. See [toolchain notes](../../docs/development/RUST-TOOLCHAIN.md) and the [deployment runbook](../../docs/deployment/PORTLG-MAINNET-DEPLOYMENT-RUNBOOK.md).
+
+## Test status
+
+The current source contains 11 ink! unit tests. A previously recorded Colab run reported 5 tests passing, but that result has not yet been tied to this exact source revision. Re-run the complete suite on this branch and record the output before marking this revision verified.
+
+## Known release gates
+
+- Compare event metadata/topics and selectors against the original Solidity contract.
+- Verify failed message calls and transaction rollback on a compatible Contracts-pallet node.
+- Verify PortalDot Mainnet runtime and ink! compatibility.
+- Record Wasm and metadata hashes.
+- Complete independent security review.
+
+This contract is a development draft. It is not audited or deployed.
