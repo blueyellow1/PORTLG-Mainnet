@@ -15,7 +15,7 @@ A successful protected action emits the string `Protected action executed`. It d
 
 ## Build layout
 
-The crate manifest is `Cargo.toml`; source is `src/lib.rs`.
+The canonical crate manifest is `Cargo.toml`; source is `src/lib.rs`.
 
 From this folder:
 
@@ -25,18 +25,22 @@ cargo test
 cargo contract build --release
 ```
 
-The toolchain must be pinned to a version confirmed compatible with the target Contracts runtime. See [toolchain notes](../../docs/development/RUST-TOOLCHAIN.md) and the [deployment runbook](../../docs/deployment/PORTLG-MAINNET-DEPLOYMENT-RUNBOOK.md).
+The toolchain is pinned in the repository root. Its compatibility with PortalDot Mainnet is still unconfirmed. See [Build PORTLG](../../docs/portlg-build/README.md), [toolchain notes](../../docs/development/RUST-TOOLCHAIN.md), and the [deployment runbook](../../docs/deployment/PORTLG-MAINNET-DEPLOYMENT-RUNBOOK.md).
 
 ## Test status
 
-The current source contains 11 ink! unit tests. A previously recorded Colab run reported 5 tests passing, but that result has not yet been tied to this exact source revision. Re-run the complete suite on this branch and record the output before marking this revision verified.
+<badge>CI passed</badge>
+
+On commit [`8c44f8a`](https://github.com/blueyellow1/PORTLG-Mainnet/commit/8c44f8ac51b3e097b14531897e3afb98033b748c), GitHub Actions completed both `cargo check` and `cargo test` successfully using Rust 1.86.0. The unit test suite reported **11 passed, 0 failed**. [View the run](https://github.com/blueyellow1/PORTLG-Mainnet/actions/runs/47863263756).
+
+This confirms Rust compilation and off-chain ink! unit tests for that commit. It does not confirm a `cargo contract build --release`, PortalDot runtime compatibility, Contracts-pallet integration, chain-level rollback, or deployment.
 
 ## Known release gates
 
 - Compare event metadata/topics and selectors against the original Solidity contract.
 - Verify failed message calls and transaction rollback on a compatible Contracts-pallet node.
 - Verify PortalDot Mainnet runtime and ink! compatibility.
-- Record Wasm and metadata hashes.
+- Build release Wasm/metadata and record hashes.
 - Complete independent security review.
 
 This contract is a development draft. It is not audited or deployed.
