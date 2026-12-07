@@ -1,14 +1,14 @@
-# PORTLG Mainnet — KASM-style Engineering Guide
+# Build PORTLG — Mainnet Engineering Guide
 
 **Status:** Step-by-step engineering guide in progress. This guide does not certify PortalDot Mainnet compatibility or authorize deployment.
 
 ## Purpose
 
-This guide organizes PORTLG Mainnet development in the same practical sequence as the supplied KASM material: explain the concept, identify the files, show the commands, state the expected result, document common failures, and define a completion check before moving forward.
+This guide organizes the Build PORTLG workflow for Mainnet. It uses the supplied technical reference documents as background, while all project steps, instructions and progress labels use the name Build PORTLG: explain the concept, identify the files, show the commands, state the expected result, document common failures, and define a completion check before moving forward.
 
 Each numbered step will have its own document. Related source code, tests, scripts, evidence, and deployment records remain in their appropriate project folders.
 
-## Learning and engineering sequence
+## Build PORTLG learning and engineering sequence
 
 | Step | Document | Scope | Gate |
 |---|---|---|---|
