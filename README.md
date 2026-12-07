@@ -25,7 +25,7 @@ Testnet tPOT must not be presented as a Mainnet token or assigned a fabricated m
 
 ## On-chain scope
 
-The intended on-chain scope is one contract: `PORTLGuardLite`. The current ink! source covers ownership, pause/unpause, paused-state query, and a protected action. Credit enforcement and Bridge reward accounting are not implemented in this contract.
+The intended on-chain scope is one contract: `PORTLGuardLite`. The canonical ink! crate is `contracts/portlguard_lite/` (manifest and `src/lib.rs`). The older root-level `Cargo.toml` and `lib.rs` are retained for history and are not the current build target. The contract covers ownership, pause/unpause, paused-state query, and a protected action. Credit enforcement and Bridge reward accounting are not implemented in this contract.
 
 ## Repository map
 
@@ -45,7 +45,7 @@ The intended on-chain scope is one contract: `PORTLGuardLite`. The current ink! 
 | `evidence/` | Captured build, test and deployment evidence |
 | `.github/workflows/` | Automated repository checks |
 
-Some folders are being populated as the relevant work is completed. Their README files explain their intended contents and current status.
+Some folders are documentation/evidence placeholders until the related work is completed. Their README files explain intended contents and status; a folder's existence does not imply that its feature or tests are implemented.
 
 ## Development sequence
 
