@@ -58,8 +58,8 @@ For every numbered step, record:
 
 ## Current status
 
-- Step 01: documentation created; review with project owner is pending.
-- ink! target version: **UNCONFIRMED for PortalDot Mainnet**.
+- Step 01: accepted by project owner; documentation created.
+- Step 02: investigation in progress; ink! target version remains **UNCONFIRMED for PortalDot Mainnet**.
 - Existing canonical contract crate: `contracts/portlguard_lite/`, currently configured for ink! 5.1.1.
 - Supplied legacy ink! 3.0.0-rc4 material: retained as a separate reference until official runtime evidence is obtained.
 - Mainnet deployment: **NOT PERFORMED**.
