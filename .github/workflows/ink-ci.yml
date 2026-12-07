@@ -1,0 +1,35 @@
+name: ink! contract checks
+
+on:
+  push:
+    branches:
+      - main
+      - work/portlg-mainnet-foundation
+  pull_request:
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts/portlguard_lite
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install Rust 1.86.0 and Wasm target
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.86.0
+          targets: wasm32-unknown-unknown
+      - name: Show toolchain
+        run: |
+          rustc --version
+          cargo --version
+          rustup target list --installed
+      - name: Cargo check
+        run: cargo check
+      - name: Unit tests
+        run: cargo test
+
+# This workflow checks the Rust crate and unit tests only. It does not run
+# cargo-contract build, prove PortalDot runtime compatibility, or deploy.
