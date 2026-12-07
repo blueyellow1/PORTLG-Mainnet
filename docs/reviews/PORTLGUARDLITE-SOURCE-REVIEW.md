@@ -11,7 +11,7 @@
 - `contracts/portlguard_lite/README.md`.
 - `docs/deployment/PORTLG-MAINNET-DEPLOYMENT-RUNBOOK.md`.
 
-The complete original Solidity source was not present in the inspected files. Therefore this review cannot certify Solidity-to-ink! parity.
+The complete original Solidity source was not stored inside this repository at the time of review. The earlier PORTLG repository source was located and used as the behavioral reference below; byte-for-byte or chain-level parity is not yet certified.
 
 ## 2. Original Solidity specification located
 
@@ -77,7 +77,7 @@ The guide explicitly documents:
 | Host/runtime considerations | Contract execution uses the chain's Wasm contract environment and runtime-provided host functions |
 | Lifecycle and maintenance | The guide's later sections cover contract management, access control, events, errors, and upgrade / migration / termination concepts |
 
-The archived Colab setup note is retained at `docs/archive/LEGACY-COLAB-SETUP-NOTES.md`; it contains obsolete testnet assumptions and must not be used as the current build procedure. The maintained workflow is in `notebooks/PORTLG-MAINNET-BUILD-AND-TEST.ipynb`.on details are confirmed, dry-run before sending transactions, and never use development accounts such as `//Alice` on Mainnet.
+The archived Colab setup note is retained at `docs/archive/LEGACY-COLAB-SETUP-NOTES.md`; it contains obsolete testnet assumptions and must not be used as the current build procedure. The maintained workflow is in `notebooks/PORTLG-MAINNET-BUILD-AND-TEST.ipynb`.
 
 **Decision:** We will follow these repository guides as the project's approved engineering procedure. The contract-development path is therefore ink! / Rust / Wasm / `pallet-contracts`; we will not switch to Solidity/EVM or introduce another contract without an explicit design decision.
 
