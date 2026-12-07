@@ -1,43 +1,65 @@
 # PORTLG Build and Test Report
 
-**Report status:** preliminary record; current branch revision requires a fresh reproducible run.  
-**Network:** local/off-chain build only; no Mainnet deployment.
+**Report status:** GitHub Actions check and unit-test run passed for the recorded commit. Release Wasm build and network integration remain pending.  
+**Network:** local/off-chain CI only; no Mainnet deployment.
 
-## 1. Previously recorded Colab environment
+## 1. Tested source revision
 
-The earlier Colab session reported:
-- Rust: 1.86.0 (installed alongside rust-src, wasm target and clippy).
-- cargo-contract: 5.0.3.
-- ink!: 5.1.1.
-- Target: wasm32-unknown-unknown.
+- Repository: `blueyellow1/PORTLG-Mainnet`
+- Branch: `work/portlg-mainnet-foundation`
+- Commit: [`8c44f8ac51b3e097b14531897e3afb98033b748c`](https://github.com/blueyellow1/PORTLG-Mainnet/commit/8c44f8ac51b3e097b14531897e3afb98033b748c)
+- CI run: [GitHub Actions run #26](https://github.com/blueyellow1/PORTLG-Mainnet/actions/runs/47863263756)
+- Rust toolchain: 1.86.0
+- ink! dependency: 5.1.1
 
-The attempt with Rust 1.98.1 encountered a dependency compilation/type-inference issue in trie-db. Rust 1.86.0 was then used for the successful recorded build.
+## 2. Verified CI result
 
-## 2. Previously recorded result
+The `contract-tests` GitHub Actions job completed successfully.
 
-The user reported a successful `cargo +1.86.0 contract build` and a test result of **5 passed, 0 failed** from the earlier root-level crate (`Cargo.toml` with `lib.rs` at repository root). That run predates the canonical crate layout now under `contracts/portlguard_lite/`. The earlier build output listed:
-- `portlguard_lite.contract`: 37,031 bytes.
-- `portlguard_lite.wasm`: 15,394 bytes.
-- `portlguard_lite.json`: generated.
+| Check | Result |
+|---|---|
+| Rust 1.86.0 and Wasm target setup | PASS |
+| `cargo check` | PASS |
+| `cargo test` | PASS |
+| Unit tests | **11 passed, 0 failed** |
+| Doc tests | 0 tests; command successful |
 
-These values are retained as a historical Colab run record. The raw terminal log, SHA-256 checksum, and exact source commit used for that run are not attached here. Therefore these results are **not yet reproducible evidence for the current branch revision**.
+The run checks the canonical crate at `contracts/portlguard_lite/`. See the [workflow log](https://github.com/blueyellow1/PORTLG-Mainnet/actions/runs/47863263756).
 
-## 3. Current source revision status
+## 3. Scope of this evidence
 
-The current contract source in `contracts/portlguard_lite/src/lib.rs` contains 11 ink! unit tests and emits `SecurityAlert(user, action)`, `Paused(by)`, and `Unpaused(by)`. Re-run `cargo check`, `cargo test`, and `cargo contract build --release` against this exact branch before accepting the earlier result for release.
+This proves that the recorded source revision passed Rust compilation checks and its local ink! unit tests in GitHub Actions. It does not prove:
+- `cargo contract build --release` succeeded for this revision;
+- the generated Wasm/metadata are compatible with PortalDot Mainnet;
+- exact event topics/metadata match the Solidity interface;
+- Contracts-pallet calls revert and roll back state/events as expected;
+- the contract is audited or deployed.
 
-## 4. Required evidence to close this report
+## 4. Historical Colab build record
 
-- [ ] Commit SHA tested.
-- [ ] Full Rust/Cargo/cargo-contract/ink! versions.
-- [ ] Full `cargo check` output.
-- [ ] Full `cargo test` output and count.
-- [ ] Full `cargo contract build --release` output.
-- [ ] Artifact paths and byte sizes.
-- [ ] SHA-256 for Wasm and metadata.
-- [ ] Metadata review for messages, selectors, events and topics.
-- [ ] Compatible Contracts-pallet integration test results.
+An earlier Colab session reported a successful `cargo +1.86.0 contract build` and 5 passing tests from the earlier root-level crate. That run predates the canonical crate layout under `contracts/portlguard_lite/`. Its reported artifact sizes were 37,031 bytes for `.contract` and 15,394 bytes for `.wasm`; the raw log, SHA-256 and exact source commit were not attached. These are historical figures, not release evidence for the current crate.
 
-## 5. Limitations
+## 5. Remaining validation
 
-A local ink! unit test does not prove PortalDot Mainnet compatibility, chain-level revert/rollback, gas/weight requirements, audit status, or successful deployment. No audit or Mainnet deployment is claimed in this report.
+- [ ] Run `cargo contract build --release` against the exact current source commit.
+- [ ] Record artifact paths, byte sizes and SHA-256 checksums.
+- [ ] Inspect generated constructor/message selectors and event fields/topics.
+- [ ] Run Contracts-pallet integration tests for upload, instantiate, calls and rollback.
+- [ ] Confirm PortalDot Mainnet runtime and Contracts-pallet compatibility.
+- [ ] Complete independent security review.
+
+## 6. Deployment and funding status
+
+The last recorded Mainnet account query returned:
+```text
+FREE BALANCE: 0
+RESERVED: 0
+```
+No Mainnet upload, instantiation, signed deployment extrinsic or deployment transaction has been submitted. No deployment fee was spent.
+
+## 7. Evidence locations
+
+- [GitHub Actions run #26](https://github.com/blueyellow1/PORTLG-Mainnet/actions/runs/47863263756)
+- [Current contract source](../../contracts/portlguard_lite/src/lib.rs)
+- [Test plan](../testing/PORTLGuardLite-TEST-PLAN.md)
+- [Deployment runbook](../deployment/PORTLG-MAINNET-DEPLOYMENT-RUNBOOK.md)
