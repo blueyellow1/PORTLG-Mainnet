@@ -58,7 +58,7 @@ This is now the behavioral reference for the ink! port. It is an earlier PORTLG 
 5. Confirm whether pause/unpause events are part of the intended external behavior.
 6. The KASM guide explains that an ink! message returning `Err` makes the `Contracts.call` execution fail and rolls back the transaction and emitted events. The implementation and tests must verify this transaction-level behavior for non-owner calls and calls while paused.
 7. Strengthen event tests to inspect event topics and encoded data, not just the number of events.
-8. Compile and run unit and E2E tests with a pinned, compatible toolchain. No compilation or test result is claimed in this review.
+8. Compile and run unit and E2E tests with a pinned, compatible toolchain. A historical Colab run was reported for the earlier root-level crate, but it is not evidence for the current canonical crate under `contracts/portlguard_lite/`. The current canonical crate must be rebuilt and retested on the exact release commit.
 
 ## 4. PortalDot documentation supplied with this repository
 
@@ -77,7 +77,7 @@ The guide explicitly documents:
 | Host/runtime considerations | Contract execution uses the chain's Wasm contract environment and runtime-provided host functions |
 | Lifecycle and maintenance | The guide's later sections cover contract management, access control, events, errors, and upgrade / migration / termination concepts |
 
-The companion `CHATGPT-COLAB-GUIDE.md` confirms the intended project workflow: build and test the PORTLG ink! contract in Colab, use placeholders until official Mainnet connection details are confirmed, dry-run before sending transactions, and never use development accounts such as `//Alice` on Mainnet.
+The archived Colab setup note is retained at `docs/archive/LEGACY-COLAB-SETUP-NOTES.md`; it contains obsolete testnet assumptions and must not be used as the current build procedure. The maintained workflow is in `notebooks/PORTLG-MAINNET-BUILD-AND-TEST.ipynb`.on details are confirmed, dry-run before sending transactions, and never use development accounts such as `//Alice` on Mainnet.
 
 **Decision:** We will follow these repository guides as the project's approved engineering procedure. The contract-development path is therefore ink! / Rust / Wasm / `pallet-contracts`; we will not switch to Solidity/EVM or introduce another contract without an explicit design decision.
 
