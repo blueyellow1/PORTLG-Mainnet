@@ -1,21 +1,26 @@
 # PORTLG Mainnet Deployment Runbook
 
-**Lengo:** Kujenga, kupima, kuthibitisha na ku-deploy PORTLGuardLite kwenye PortalDot Mainnet kwa kufuata mwongozo wa Building KASM Applications na nyaraka rasmi za PortalDot.
+**Lengo:** Kujenga, kupima, kuthibitisha na ku-deploy PORTLGuardLite kwenye PortalDot Mainnet kwa kufuata Build PORTLG workflow na nyaraka rasmi za PortalDot.
 
 **Kanuni kuu:** PORTLG ina contract moja tu ya on-chain, PORTLGuardLite. EVM/KVM guide ni reference tofauti; haitamaanisha kwamba tutadeploy contract ya pili.
 
-## 0. Hali ya sasa
+## 0. Hali ya sasa — 7 Desemba 2026
 
 - [x] ink! source ipo kwenye `contracts/portlguard_lite/src/lib.rs`.
 - [x] Colab notebook ya build/test imewekwa kwenye `notebooks/`.
-- [ ] Re-run build na tests za source ya sasa kwenye branch hii na kuhifadhi output.
-- [ ] Rekodi SHA-256 ya Wasm na metadata.
+- [x] GitHub Actions `cargo check` imefaulu kwenye commit `8c44f8ac51b3e097b14531897e3afb98033b748c`.
+- [x] GitHub Actions unit tests: **11 passed, 0 failed** kwenye commit hiyo.
+- [ ] Release build ya source ya sasa kwa `cargo contract build --release` na kuhifadhi artifacts/checksums.
 - [ ] Thibitisha PortalDot Mainnet runtime na Contracts pallet.
 - [ ] Thibitisha event metadata/topics na transaction-level rollback.
 - [ ] Fanya dry-run ya upload na instantiate.
 - [ ] Upload code na instantiate baada ya release gates na idhini.
 - [ ] Thibitisha contract kwa query na message calls.
 - [ ] Tathmini upgrade, migration na termination policy.
+
+**CI evidence:** [GitHub Actions run #26](https://github.com/blueyellow1/PORTLG-Mainnet/actions/runs/47863263756). CI hii inafanya `cargo check` na `cargo test`; haifanyi release Wasm build wala chain integration.
+
+**Mainnet funding status:** Last recorded account check: `FREE BALANCE: 0`, `RESERVED: 0`. Deployment imesimama kusubiri POT ya Mainnet na uthibitisho wa runtime. Hakuna upload, instantiate au signed deployment extrinsic iliyotumwa.
 
 **Status:** NOT STARTED, IN PROGRESS, PASSED, FAILED, BLOCKED. Usibadilishe status kuwa PASSED bila output au ushahidi unaoonyesha mafanikio.
 
