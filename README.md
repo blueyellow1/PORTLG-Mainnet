@@ -2,6 +2,10 @@
 
 PORTLG is a Web3 security application being prepared for PortalDot Mainnet. This repository contains the PORTLGuardLite ink! contract, engineering documentation, automated checks, and deployment-readiness records.
 
+## Reviewer entry point
+
+Start with the [PORTLG Judges Review Pack](docs/JUDGES-REVIEW-PACK.md) for the project summary, canonical source, verified test evidence, and honest Mainnet deployment status.
+
 ## Current status
 
 **Development — not deployed.**
