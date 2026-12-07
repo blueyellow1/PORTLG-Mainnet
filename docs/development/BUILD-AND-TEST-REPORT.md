@@ -15,7 +15,7 @@ The attempt with Rust 1.98.1 encountered a dependency compilation/type-inference
 
 ## 2. Previously recorded result
 
-The user reported a successful `cargo +1.86.0 contract build` and a test result of **5 passed, 0 failed**. The earlier build output listed:
+The user reported a successful `cargo +1.86.0 contract build` and a test result of **5 passed, 0 failed** from the earlier root-level crate (`Cargo.toml` with `lib.rs` at repository root). That run predates the canonical crate layout now under `contracts/portlguard_lite/`. The earlier build output listed:
 - `portlguard_lite.contract`: 37,031 bytes.
 - `portlguard_lite.wasm`: 15,394 bytes.
 - `portlguard_lite.json`: generated.
