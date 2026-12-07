@@ -18,3 +18,8 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+
+# Allow committed evidence records inside the generic build/ ignore pattern.
+!evidence/
+!evidence/build/
+!evidence/build/**
