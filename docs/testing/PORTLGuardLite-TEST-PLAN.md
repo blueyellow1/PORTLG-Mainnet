@@ -1,79 +1,75 @@
 # PORTLGuardLite Test Plan
 
-**Status:** TEST SPECIFICATION — CURRENT SOURCE UNIT TESTS NOT YET RE-RUN ON THIS BRANCH  
+**Status:** 11 LOCAL UNIT TESTS PASSED IN GITHUB ACTIONS; CONTRACTS-PALLET INTEGRATION TESTS PENDING  
 **Contract:** `contracts/portlguard_lite`  
-**Behavioral reference:** [Original Solidity PORTLGuardLite](https://github.com/blueyellow1/portaldot-hackathon-2026-portlg-wilkris/blob/main/contracts/PORTLGuardLite.sol)
+**Tested commit:** [`8c44f8ac51b3e097b14531897e3afb98033b748c`](https://github.com/blueyellow1/PORTLG-Mainnet/commit/8c44f8ac51b3e097b14531897e3afb98033b748c)  
+**CI evidence:** [GitHub Actions run #26](https://github.com/blueyellow1/PORTLG-Mainnet/actions/runs/47863263756)
 
-This plan separates Rust unit tests from Contracts-pallet integration tests. A test is not marked PASS until its actual output and, for chain tests, transaction evidence are recorded.
+## 1. Automated unit-test result
 
-## 1. Unit tests currently present in source
+GitHub Actions ran `cargo check` and `cargo test` using Rust 1.86.0. Both commands completed successfully. The test output reported **11 passed, 0 failed**.
 
-The current `src/lib.rs` contains 11 ink! unit tests:
-
-| Test | Expected behavior |
-|---|---|
-| `constructor_sets_deployer_as_owner_and_starts_unpaused` | Owner equals deployer; paused is false |
-| `only_owner_can_pause_and_unpause` | Non-owner cannot pause/unpause |
-| `double_pause_and_double_unpause_are_rejected` | Invalid repeated transitions return errors |
-| `non_owner_cannot_change_paused_state` | Unauthorized unpause leaves paused state unchanged |
-| `protected_action_works_when_active` | Active protected action succeeds |
-| `protected_action_blocked_when_paused` | Paused protected action returns ContractPaused |
-| `protected_action_works_after_unpause` | Protected action works after unpause |
-| `protected_action_emits_security_alert` | Successful action records an event |
-| `pause_and_unpause_emit_events` | Pause/unpause record events |
-| `failed_calls_do_not_emit_success_events_in_unit_environment` | Rejected calls do not emit success events in unit environment |
-| `paused_protected_action_does_not_emit_security_alert` | Rejected protected action does not emit SecurityAlert |
-
-**Important:** These tests exist in source; this document does not claim that the current 11-test suite has been rerun successfully on the latest branch commit. Event field/topic decoding must be asserted explicitly in future tests; event count alone is not sufficient.
-
-## 2. Contracts-pallet integration tests
-
-Run these only against a local/test Contracts-pallet node that matches the target ink! toolchain. Do not use a Mainnet account or real funds for test execution.
-
-| ID | Action | Required evidence |
+| Test | Expected behavior | Result |
 |---|---|---|
-| IT-01 | Upload contract code | upload extrinsic success, code hash, block and event |
-| IT-02 | Instantiate | instantiate success, contract address, owner query and paused query |
-| IT-03 | Query owner/paused | decoded values match constructor state |
-| IT-04 | Submit owner pause | transaction success; storage shows paused=true; Paused event decoded |
-| IT-05 | Submit non-owner pause | Contracts call fails; state remains unchanged |
-| IT-06 | Submit protected_action while paused | Contracts call fails; no SecurityAlert event |
-| IT-07 | Submit owner unpause | transaction success; storage shows paused=false; Unpaused event decoded |
-| IT-08 | Submit protected_action while active | transaction success; SecurityAlert decoded with caller and exact action |
-| IT-09 | Repeat invalid transitions | transaction failure and storage/event rollback verified |
-| IT-10 | Inspect metadata | event names, field order/types, topics and message selectors recorded |
+| `protected_action_works_when_active` | Active protected action succeeds | PASS |
+| `protected_action_blocked_when_paused` | Paused protected action returns ContractPaused | PASS |
+| `protected_action_works_after_unpause` | Protected action works after unpause | PASS |
+| `only_owner_can_pause_and_unpause` | Non-owner cannot pause/unpause | PASS |
+| `double_pause_and_double_unpause_are_rejected` | Invalid repeated transitions return errors | PASS |
+| `protected_action_emits_security_alert` | Successful action records an event | PASS |
+| `pause_and_unpause_emit_events` | Pause/unpause record events | PASS |
+| `failed_calls_do_not_emit_success_events_in_unit_environment` | Rejected calls do not emit success events in unit environment | PASS |
+| `paused_protected_action_does_not_emit_security_alert` | Rejected protected action does not emit SecurityAlert | PASS |
+| `constructor_sets_deployer_as_owner_and_starts_unpaused` | Owner equals deployer; paused is false | PASS |
+| `non_owner_cannot_change_paused_state` | Unauthorized state change is rejected | PASS |
 
-## 3. Event compatibility requirements
+Evidence: [GitHub Actions run #26](https://github.com/blueyellow1/PORTLG-Mainnet/actions/runs/47863263756), tested commit `8c44f8ac51b3e097b14531897e3afb98033b748c`.
 
-The original Solidity contract reference declares:
+These are local/off-chain ink! unit tests. They do not establish exact encoded event topics or Contracts-pallet transaction rollback.
+
+## 2. Contracts-pallet integration tests — pending
+
+Run against a compatible local/test Contracts-pallet node, never with Mainnet funds.
+
+| ID | Action | Required evidence | Status |
+|---|---|---|---|
+| IT-01 | Upload contract code | upload extrinsic success, code hash, block and event | PENDING |
+| IT-02 | Instantiate | contract address, owner query and paused query | PENDING |
+| IT-03 | Query owner/paused | decoded values match constructor state | PENDING |
+| IT-04 | Owner pause | paused=true and Paused event decoded | PENDING |
+| IT-05 | Non-owner pause | call fails; state unchanged | PENDING |
+| IT-06 | protected_action while paused | call fails; no SecurityAlert remains | PENDING |
+| IT-07 | Owner unpause | paused=false and Unpaused event decoded | PENDING |
+| IT-08 | protected_action while active | call succeeds; SecurityAlert decoded | PENDING |
+| IT-09 | Invalid transition rollback | storage and events unchanged after rejected transaction | PENDING |
+| IT-10 | Metadata compatibility | selectors, event fields and topics inspected | PENDING |
+
+## 3. Event compatibility
+
+The original Solidity reference declares:
 - `SecurityAlert(address indexed user, string action)`
 - `Paused(address indexed by)`
 - `Unpaused(address indexed by)`
 
-Inspect generated ink! metadata after compilation. Verify indexed account fields are represented as topics and the action string is decoded correctly. Do not infer event compatibility from event count alone.
+Inspect generated ink! metadata after release compilation. Verify indexed account fields are represented as topics and action string is decoded correctly. Event count alone is insufficient.
 
-## 4. Failure / rollback requirements
+## 4. Failure and rollback
 
-Rust unit tests may call contract methods directly and inspect returned `Result`. That alone does not prove the Contracts pallet reports a failed call or rolls back storage and events.
-
-For each rejected integration call:
+Unit tests directly invoke Rust methods and inspect returned `Result`. This does not prove how a Contracts-pallet transaction behaves. For each rejected integration call:
 1. Capture the Contracts call result and error.
-2. Query relevant storage state before and after.
-3. Inspect emitted events for the failed transaction.
+2. Query relevant storage before and after.
+3. Inspect events associated with the failed transaction.
 4. Confirm no partial state update or success event remains.
-
-The KASM guide describes `Err` from an ink! message as a failed Contracts call with transaction changes rolled back. Confirm this with the actual compatible node and toolchain before marking these tests PASS.
 
 ## 5. Evidence log
 
-| Test suite | Status | Toolchain / node | Evidence | Date |
-|---|---|---|---|---|
-| Current 11 ink! unit tests | NOT RE-RUN on current branch revision | Rust 1.86.0 previously used; exact rerun pending | Capture full cargo test output and commit SHA | Pending |
-| IT-01–IT-10 | BLOCKED pending compatible local Contracts node | — | — | — |
+| Test suite | Status | Evidence |
+|---|---|---|
+| Current 11 ink! unit tests | PASS — 11 passed, 0 failed | [CI run #26](https://github.com/blueyellow1/PORTLG-Mainnet/actions/runs/47863263756) |
+| `cargo check` | PASS | [CI run #26](https://github.com/blueyellow1/PORTLG-Mainnet/actions/runs/47863263756) |
+| Release contract build | PENDING | Current-commit Colab/build log required |
+| IT-01–IT-10 | PENDING | Compatible local Contracts-pallet node required |
 
 ## 6. Safety
 
-- Never use `//Alice` or development keys on Mainnet.
-- Never paste a seed phrase, private key, or wallet backup into Colab, GitHub, or chat.
-- Do not deploy to Mainnet until local tests pass, metadata is reviewed, and official Mainnet runtime details are confirmed.
-- No test status may be changed to PASS without its actual output/evidence.
+Never use `//Alice` or development keys on Mainnet. Never paste a seed phrase, private key or wallet backup into GitHub, Colab or chat. Do not deploy until release build, metadata, integration tests and official runtime compatibility are reviewed.
