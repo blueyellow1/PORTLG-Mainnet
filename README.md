@@ -47,6 +47,10 @@ The intended on-chain scope is one contract: `PORTLGuardLite`. The canonical ink
 
 Some folders are documentation/evidence placeholders until the related work is completed. Their README files explain intended contents and status; a folder's existence does not imply that its feature or tests are implemented.
 
+## Build PORTLG workflow
+
+- [Build PORTLG — Mainnet engineering workflow](docs/portlg-build/README.md)
+
 ## Development sequence
 
 1. Verify PortalDot Mainnet runtime, `pallet-contracts`, ink! and host-function compatibility.
